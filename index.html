@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Turk Innovation | Smart Relay Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    :root {
+      --bg: #070b18;
+      --card: rgba(255,255,255,0.08);
+      --card-border: rgba(255,255,255,0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --orange: #f97316;
+      --shadow: 0 25px 80px rgba(0,0,0,0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(56,189,248,0.28), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(34,197,94,0.18), transparent 30%),
+        linear-gradient(135deg, #020617, #0f172a 55%, #111827);
+      padding: 24px;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 4vw, 3.2rem);
+      letter-spacing: -1.5px;
+    }
+
+    .brand p {
+      margin: 8px 0 0;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 10px 16px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      border-radius: 999px;
+      backdrop-filter: blur(20px);
+      color: #cbd5e1;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(24px);
+    }
+
+    #loginForm {
+      max-width: 440px;
+      margin: 80px auto;
+      padding: 32px;
+    }
+
+    #loginForm h2 {
+      margin-top: 0;
+      font-size: 2rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px 16px;
+      margin: 10px 0;
+      background: rgba(15,23,42,0.8);
+      border: 1px solid rgba(148,163,184,0.25);
+      border-radius: 14px;
+      color: white;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(56,189,248,0.16);
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      border-radius: 14px;
+      font-weight: 700;
+      transition: 0.25s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      opacity: 0.92;
+    }
+
+    .primary-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 15px;
+      color: #020617;
+      background: linear-gradient(135deg, #38bdf8, #22c55e);
+      font-size: 1rem;
+    }
+
+    #dashboard {
+      display: none;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .stat {
+      padding: 22px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 2rem;
+    }
+
+    .relay-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px;
+    }
+
+    .relay-card {
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .relay-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(56,189,248,0.22), transparent 35%);
+      pointer-events: none;
+    }
+
+    .relay-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+    }
+
+    .relay-head h2 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+
+    .dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 18px var(--red);
+    }
+
+    .dot.on {
+      background: var(--green);
+      box-shadow: 0 0 18px var(--green);
+    }
+
+    .status {
+      margin: 30px 0;
+      font-size: 2.6rem;
+      font-weight: 900;
+      letter-spacing: -1px;
+      position: relative;
+    }
+
+    .toggle-btn {
+      width: 100%;
+      padding: 14px;
+      color: white;
+      background: rgba(59,130,246,0.85);
+      font-size: 1rem;
+      position: relative;
+    }
+
+    .toggle-btn.on {
+      background: rgba(34,197,94,0.9);
+    }
+
+    .actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin: 30px 0;
+      flex-wrap: wrap;
+    }
+
+    .danger {
+      padding: 15px 28px;
+      color: white;
+      background: linear-gradient(135deg, #ef4444, #991b1b);
+    }
+
+    .logout {
+      padding: 15px 28px;
+      color: white;
+      background: rgba(148,163,184,0.2);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      margin-top: 38px;
+    }
+
+    @media (max-width: 950px) {
+      .stats,
+      .relay-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 16px;
+      }
+
+      .stats,
+      .relay-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        border-radius: 22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <h1>Smart Relay Command Center</h1>
+        <p>Real-time ESP32 control powered by Firebase</p>
+      </div>
+      <div class="badge" id="connectionBadge">● Secure Console</div>
+    </div>
+
+    <div id="loginForm" class="panel">
+      <h2>Welcome back</h2>
+      <p style="color:#94a3b8;">Sign in to control your relay system.</p>
+
+      <input type="email" id="email" placeholder="Email address" />
+      <input type="password" id="password" placeholder="Password" />
+      <button class="primary-btn" id="loginBtn">Enter Dashboard</button>
+    </div>
+
+    <div id="dashboard">
+      <div class="stats">
+        <div class="stat panel">
+          <span>Total Relays</span>
+          <strong>4</strong>
+        </div>
+        <div class="stat panel">
+          <span>Relays ON</span>
+          <strong id="onCount">0</strong>
+        </div>
+        <div class="stat panel">
+          <span>Relays OFF</span>
+          <strong id="offCount">4</strong>
+        </div>
+        <div class="stat panel">
+          <span>System Status</span>
+          <strong id="systemStatus">Live</strong>
+        </div>
+      </div>
+
+      <div class="relay-grid">
+        <div class="relay-card panel">
+          <div class="relay-head">
+            <h2>Relay 1</h2>
+            <div class="dot" id="dot1"></div>
+          </div>
+          <div class="status" id="status1">...</div>
+          <button class="toggle-btn" id="btn1">Toggle Relay</button>
+        </div>
+
+        <div class="relay-card panel">
+          <div class="relay-head">
+            <h2>Relay 2</h2>
+            <div class="dot" id="dot2"></div>
+          </div>
+          <div class="status" id="status2">...</div>
+          <button class="toggle-btn" id="btn2">Toggle Relay</button>
+        </div>
+
+        <div class="relay-card panel">
+          <div class="relay-head">
+            <h2>Relay 3</h2>
+            <div class="dot" id="dot3"></div>
+          </div>
+          <div class="status" id="status3">...</div>
+          <button class="toggle-btn" id="btn3">Toggle Relay</button>
+        </div>
+
+        <div class="relay-card panel">
+          <div class="relay-head">
+            <h2>Relay 4</h2>
+            <div class="dot" id="dot4"></div>
+          </div>
+          <div class="status" id="status4">...</div>
+          <button class="toggle-btn" id="btn4">Toggle Relay</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="danger" id="allOffBtn">Emergency All OFF</button>
+        <button class="logout" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+
+    <footer>
+      Built by Turk Innovation
+    </footer>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCkk-hstbaFjlBGrM5WyBYZW54CCbCVTsA",
+      authDomain: "esp32-relay-contrl--01.firebaseapp.com",
+      databaseURL: "https://esp32-relay-contrl--01-default-rtdb.firebaseio.com",
+      projectId: "esp32-relay-contrl--01",
+      storageBucket: "esp32-relay-contrl--01.firebasestorage.app",
+      messagingSenderId: "640047656653",
+      appId: "1:640047656653:web:c35e035dd27126f34c0384"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+
+    const db = firebase.database();
+    const auth = firebase.auth();
+
+    const loginForm = document.getElementById("loginForm");
+    const dashboard = document.getElementById("dashboard");
+    const loginBtn = document.getElementById("loginBtn");
+
+    const relays = [
+      { id: 1, path: "relay1" },
+      { id: 2, path: "relay2" },
+      { id: 3, path: "relay3" },
+      { id: 4, path: "relay4" }
+    ];
+
+    loginBtn.onclick = () => {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (!email || !password) {
+        alert("Please enter email and password.");
+        return;
+      }
+
+      auth.signInWithEmailAndPassword(email, password)
+        .catch(error => alert(error.message));
+    };
+
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        loginForm.style.display = "none";
+        dashboard.style.display = "block";
+        startRelayControl();
+      } else {
+        dashboard.style.display = "none";
+        loginForm.style.display = "block";
+      }
+    });
+
+    function startRelayControl() {
+      relays.forEach(relay => {
+        const status = document.getElementById(`status${relay.id}`);
+        const button = document.getElementById(`btn${relay.id}`);
+        const dot = document.getElementById(`dot${relay.id}`);
+        const relayRef = db.ref("/" + relay.path);
+
+        relayRef.on("value", snapshot => {
+          const isOn = snapshot.val() === true;
+
+          status.textContent = isOn ? "ON" : "OFF";
+          button.textContent = isOn ? "Turn OFF" : "Turn ON";
+          button.classList.toggle("on", isOn);
+          dot.classList.toggle("on", isOn);
+
+          updateStats();
+        });
+
+        button.onclick = async () => {
+          const snap = await relayRef.get();
+          relayRef.set(!snap.val());
+        };
+      });
+    }
+
+    async function updateStats() {
+      let on = 0;
+
+      for (const relay of relays) {
+        const snap = await db.ref("/" + relay.path).get();
+        if (snap.val() === true) on++;
+      }
+
+      document.getElementById("onCount").textContent = on;
+      document.getElementById("offCount").textContent = relays.length - on;
+      document.getElementById("systemStatus").textContent = "Live";
+    }
+
+    document.getElementById("allOffBtn").onclick = () => {
+      if (!confirm("Turn all relays OFF?")) return;
+
+      relays.forEach(relay => {
+        db.ref("/" + relay.path).set(false);
+      });
+    };
+
+    document.getElementById("logoutBtn").onclick = () => {
+      auth.signOut();
+    };
+  </script>
+</body>
+</html>
